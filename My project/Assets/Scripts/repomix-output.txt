@@ -1,0 +1,2748 @@
+This file is a merged representation of the entire codebase, combined into a single document by Repomix.
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of the entire repository's contents.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+BulletBehaviour.cs
+BulletBehaviour.cs.meta
+CapsuleHealth.cs
+CapsuleHealth.cs.meta
+DestructibleObject.cs
+DestructibleObject.cs.meta
+DoorController.cs
+DoorController.cs.meta
+DoorController2.cs
+DoorController2.cs.meta
+DroneBehaviour.cs
+DroneBehaviour.cs.meta
+DroneSpawner.cs
+DroneSpawner.cs.meta
+DynamicNodeGenerator.cs
+DynamicNodeGenerator.cs.meta
+GravityGun.cs
+GravityGun.cs.meta
+m.cs
+m.cs.meta
+Meteorite.cs
+Meteorite.cs.meta
+MeteoriteSpawner.cs
+MeteoriteSpawner.cs.meta
+MinimapCameraFollow.cs
+MinimapCameraFollow.cs.meta
+MinimapTargetIndicator.cs
+MinimapTargetIndicator.cs.meta
+Node.cs
+Node.cs.meta
+Pathfinder.cs
+Pathfinder.cs.meta
+PlayerController.cs
+PlayerController.cs.meta
+RepairStation.cs
+RepairStation.cs.meta
+repomix-output.txt.meta
+ResourceManager.cs
+ResourceManager.cs.meta
+ScreenHealthBar.cs
+ScreenHealthBar.cs.meta
+ShipController.cs
+ShipController.cs.meta
+ShipInteraction.cs
+ShipInteraction.cs.meta
+StartMess.cs
+StartMess.cs.meta
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path="BulletBehaviour.cs">
+using UnityEngine;
+
+public class BulletBehaviour : MonoBehaviour
+{
+    public float damage = 10f;
+    public float lifetime = 2f;
+    public string targetTag = "Untagged"; // Значение по умолчанию
+
+    void Start()
+    {
+        if (string.IsNullOrEmpty(targetTag))
+        {
+            Debug.LogWarning("Bullet targetTag is null or empty, defaulting to 'Untagged'");
+            targetTag = "Untagged";
+        }
+        Destroy(gameObject, lifetime);
+    }
+
+    void OnCollisionEnter(Collision collision)
+    {
+        Debug.Log($"Bullet hit {collision.gameObject.name} with targetTag: {targetTag}");
+        if (collision.gameObject.CompareTag("Meteorite"))
+        {
+            Meteorite meteorite = collision.gameObject.GetComponent<Meteorite>();
+            if (meteorite != null)
+            {
+                meteorite.TakeDamage(damage);
+                Debug.Log($"Bullet hit {collision.gameObject.name}, dealt {damage} damage (Meteorite)");
+            }
+            else
+            {
+                Debug.LogError($"No Meteorite component found on {collision.gameObject.name}");
+            }
+            Destroy(gameObject);
+        }
+        else if (!string.IsNullOrEmpty(targetTag) && collision.gameObject.CompareTag(targetTag))
+        {
+            if (targetTag == "Ship")
+            {
+                ShipController shipController = collision.gameObject.GetComponent<ShipController>();
+                if (shipController != null)
+                {
+                    shipController.TakeDamage(damage);
+                    Debug.Log($"Bullet hit {collision.gameObject.name}, dealt {damage} damage (Ship)");
+                }
+                else
+                {
+                    Debug.LogError($"No ShipController found on {collision.gameObject.name}");
+                }
+            }
+            else if (targetTag == "Drone")
+            {
+                DroneBehaviour droneBehaviour = collision.gameObject.GetComponent<DroneBehaviour>();
+                if (droneBehaviour != null)
+                {
+                    droneBehaviour.TakeDamage(damage);
+                    Debug.Log($"Bullet hit {collision.gameObject.name}, dealt {damage} damage (Drone)");
+                }
+                else
+                {
+                    Debug.LogError($"No DroneBehaviour found on {collision.gameObject.name}");
+                }
+            }
+            else
+            {
+                Debug.LogWarning($"Unknown targetTag: {targetTag}, no damage applied");
+            }
+            Destroy(gameObject);
+        }
+        else
+        {
+            Debug.Log($"Tag mismatch or empty: {targetTag}, hit object tag: {collision.gameObject.tag}");
+            Destroy(gameObject);
+        }
+    }
+}
+</file>
+
+<file path="BulletBehaviour.cs.meta">
+fileFormatVersion: 2
+guid: e7e485672ab85964593425d65b6827f1
+</file>
+
+<file path="CapsuleHealth.cs">
+using UnityEngine;
+
+public class CapsuleHealth : MonoBehaviour
+{
+    [Header("Health Settings")]
+    public float maxHealth = 100f;
+    private float currentHealth;
+
+    void Start()
+    {
+        currentHealth = maxHealth / 2; // Начинаем с половины здоровья
+        Debug.Log($"Capsule {gameObject.name} health initialized: {currentHealth}/{maxHealth}");
+    }
+
+    public void TakeDamage(float damage)
+    {
+        currentHealth -= damage;
+        if (currentHealth < 0)
+        {
+            currentHealth = 0;
+        }
+        Debug.Log($"Capsule {gameObject.name} health: {currentHealth}/{maxHealth}");
+    }
+
+    public float GetHealthPercentage()
+    {
+        return currentHealth / maxHealth;
+    }
+}
+</file>
+
+<file path="CapsuleHealth.cs.meta">
+fileFormatVersion: 2
+guid: 8f4aa5a6db9ce844aa2c09069758270d
+</file>
+
+<file path="DestructibleObject.cs">
+using UnityEngine;
+
+public class DestructibleObject : MonoBehaviour
+{
+    [Header("Destructible Settings")]
+    public float health = 50f; // Здоровье объекта
+    public GameObject destructionEffect; // Эффект разрушения (опционально)
+
+    public void TakeDamage(float damage)
+    {
+        health -= damage;
+        if (health <= 0)
+        {
+            Destroy(gameObject);
+            if (destructionEffect != null)
+            {
+                Instantiate(destructionEffect, transform.position, Quaternion.identity);
+            }
+            Debug.Log($"Destructible object {gameObject.name} destroyed");
+        }
+    }
+
+    void OnCollisionEnter(Collision collision)
+    {
+        if (collision.relativeVelocity.magnitude > 5f) // Если скорость столкновения большая
+        {
+            TakeDamage(collision.relativeVelocity.magnitude * 10f); // Урон на основе скорости
+            Debug.Log($"Destructible object {gameObject.name} collided with {collision.gameObject.name}");
+        }
+    }
+}
+</file>
+
+<file path="DestructibleObject.cs.meta">
+fileFormatVersion: 2
+guid: d07886d68b073fe47ab80f19c203a24e
+</file>
+
+<file path="DoorController.cs">
+using UnityEngine;
+
+public class DoorController : MonoBehaviour
+{
+    [Header("Door References")]
+    public Transform leftDoor; // Ссылка на левую дверь
+    public Transform rightDoor; // Ссылка на правую дверь
+
+    [Header("Settings")]
+    public float openDistance = 2f; // Расстояние, на которое двери раздвигаются
+    public float smoothSpeed = 2f; // Скорость открытия/закрытия дверей
+
+    private bool isPlayerNear = false;
+    private Vector3 leftClosedPosition;
+    private Vector3 leftOpenPosition;
+    private Vector3 rightClosedPosition;
+    private Vector3 rightOpenPosition;
+
+    void Start()
+    {
+        // Запоминаем начальные позиции дверей
+        if (leftDoor == null || rightDoor == null)
+        {
+            Debug.LogError("LeftDoor или RightDoor не назначены в инспекторе!");
+            return;
+        }
+
+        leftClosedPosition = leftDoor.localPosition;
+        rightClosedPosition = rightDoor.localPosition;
+
+        // Вычисляем позиции открытых дверей
+        leftOpenPosition = leftClosedPosition + new Vector3(-openDistance, 0, 0);
+        rightOpenPosition = rightClosedPosition + new Vector3(openDistance, 0, 0);
+    }
+
+    void Update()
+    {
+        // Определяем целевые позиции для дверей
+        Vector3 leftTarget = isPlayerNear ? leftOpenPosition : leftClosedPosition;
+        Vector3 rightTarget = isPlayerNear ? rightOpenPosition : rightClosedPosition;
+
+        // Плавно перемещаем двери к целевым позициям
+        leftDoor.localPosition = Vector3.Lerp(leftDoor.localPosition, leftTarget, Time.deltaTime * smoothSpeed);
+        rightDoor.localPosition = Vector3.Lerp(rightDoor.localPosition, rightTarget, Time.deltaTime * smoothSpeed);
+    }
+
+    void OnTriggerEnter(Collider other)
+    {
+        if (other.CompareTag("Player"))
+        {
+            isPlayerNear = true;
+            Debug.Log("Игрок вошёл в зону триггера, двери открываются");
+        }
+    }
+
+    void OnTriggerExit(Collider other)
+    {
+        if (other.CompareTag("Player"))
+        {
+            isPlayerNear = false;
+            Debug.Log("Игрок покинул зону триггера, двери закрываются");
+        }
+    }
+}
+</file>
+
+<file path="DoorController.cs.meta">
+fileFormatVersion: 2
+guid: 7ba1a214969c9964a80ec2f8e4d78ae8
+</file>
+
+<file path="DoorController2.cs">
+using UnityEngine;
+
+public class DoorController2 : MonoBehaviour
+{
+    [Header("Door References")]
+    public Transform leftDoor; // Ссылка на левую дверь
+    public Transform rightDoor; // Ссылка на правую дверь
+
+    [Header("Settings")]
+    public float openDistance = 2f; // Расстояние, на которое двери раздвигаются
+    public float smoothSpeed = 2f; // Скорость открытия/закрытия дверей
+
+    private bool isPlayerNear = false;
+    private Vector3 leftClosedPosition;
+    private Vector3 leftOpenPosition;
+    private Vector3 rightClosedPosition;
+    private Vector3 rightOpenPosition;
+
+    void Start()
+    {
+        // Запоминаем начальные позиции дверей
+        if (leftDoor == null || rightDoor == null)
+        {
+            Debug.LogError("LeftDoor или RightDoor не назначены в инспекторе!");
+            return;
+        }
+
+        leftClosedPosition = leftDoor.localPosition;
+        rightClosedPosition = rightDoor.localPosition;
+
+        // Вычисляем позиции открытых дверей
+        leftOpenPosition = leftClosedPosition + new Vector3(0, 0, -openDistance);
+        rightOpenPosition = rightClosedPosition + new Vector3(0, 0, openDistance);
+    }
+
+    void Update()
+    {
+        // Определяем целевые позиции для дверей
+        Vector3 leftTarget = isPlayerNear ? leftOpenPosition : leftClosedPosition;
+        Vector3 rightTarget = isPlayerNear ? rightOpenPosition : rightClosedPosition;
+
+        // Плавно перемещаем двери к целевым позициям
+        leftDoor.localPosition = Vector3.Lerp(leftDoor.localPosition, leftTarget, Time.deltaTime * smoothSpeed);
+        rightDoor.localPosition = Vector3.Lerp(rightDoor.localPosition, rightTarget, Time.deltaTime * smoothSpeed);
+    }
+
+    void OnTriggerEnter(Collider other)
+    {
+        if (other.CompareTag("Player"))
+        {
+            isPlayerNear = true;
+            Debug.Log("Игрок вошёл в зону триггера, двери открываются");
+        }
+    }
+
+    void OnTriggerExit(Collider other)
+    {
+        if (other.CompareTag("Player"))
+        {
+            isPlayerNear = false;
+            Debug.Log("Игрок покинул зону триггера, двери закрываются");
+        }
+    }
+}
+</file>
+
+<file path="DoorController2.cs.meta">
+fileFormatVersion: 2
+guid: fe72301262f9ee442bf8e626c6fa0df4
+</file>
+
+<file path="DroneBehaviour.cs">
+using UnityEngine;
+using System.Collections.Generic;
+
+public class DroneBehaviour : MonoBehaviour
+{
+    [Header("Health & Resources")]
+    public float maxHealth = 50f;
+    public float currentHealth;
+    public float resourceDrop = 20f;
+    
+    [Header("Movement Settings")]
+    public float speed = 12f;
+    public float rotationSpeed = 5f;
+    public float approachDistance = 40f;
+    public float waypointReachedDistance = 2f;
+    
+    [Header("Orbit Settings")]
+    public float minOrbitRadius = 25f;
+    public float maxOrbitRadius = 45f;
+    public float heightVariation = 5f;
+    public float orbitSpeed = 1.5f;
+    
+    [Header("Combat Settings")]
+    public float shootInterval = 2f;
+    public float predictionTime = 1f;
+    public float lineOfSightCheckInterval = 0.5f;
+    public float bulletOffset = 2f; // Смещение пули вперед от дрона
+    
+    [Header("Layer Settings")]
+    public LayerMask obstacleLayers;
+    public LayerMask shipLayer;
+    
+    [Header("References")]
+    public GameObject bulletPrefab;
+    public GameObject deathEffect;
+    public Transform firePoint; // Точка создания пули
+    
+    private enum DroneState { Approaching, Orbiting }
+    private DroneState currentState = DroneState.Approaching;
+    
+    private Rigidbody rb;
+    private Transform shipTransform;
+    private ShipController shipController;
+    
+    // Навигация
+    private List<Vector3> currentPath;
+    private int currentWaypointIndex;
+    private float nextPathUpdate;
+    private bool pathCalculationFailed = false;
+    
+    // Параметры орбиты
+    private float orbitRadius;
+    private float orbitHeightOffset;
+    private float orbitAngle;
+    private float orbitPhase;
+    
+    // Combat
+    private float nextShootTime;
+    private float lastLineOfSightCheck;
+    private bool hasLineOfSight = false;
+    
+    // Events
+    public System.Action<GameObject> OnDestroyed;
+    
+    void Start()
+    {
+        rb = GetComponent<Rigidbody>();
+        shipTransform = GameObject.FindGameObjectWithTag("Ship")?.transform;
+        shipController = shipTransform?.GetComponent<ShipController>();
+        
+        if (shipTransform == null)
+        {
+            Debug.LogError("Ship not found!");
+            enabled = false;
+            return;
+        }
+        
+        // Если точка огня не назначена, создаем ее впереди дрона
+        if (firePoint == null)
+        {
+            firePoint = new GameObject("FirePoint").transform;
+            firePoint.SetParent(transform);
+            firePoint.localPosition = Vector3.forward * bulletOffset;
+        }
+        
+        currentHealth = maxHealth;
+        nextShootTime = Time.time + shootInterval;
+        nextPathUpdate = Time.time;
+        lastLineOfSightCheck = Time.time;
+        
+        // Инициализируем путь
+        currentPath = new List<Vector3>();
+        
+        // Генерируем уникальные параметры орбиты
+        GenerateOrbitParameters();
+        
+        // Начинаем с подлета к кораблю
+        currentState = DroneState.Approaching;
+        CalculatePath();
+        
+        Debug.Log($"Drone initialized: Layer={LayerMask.LayerToName(gameObject.layer)}, Ship Layer={LayerMask.LayerToName(shipTransform.gameObject.layer)}");
+    }
+    
+    void GenerateOrbitParameters()
+    {
+        orbitRadius = Random.Range(minOrbitRadius, maxOrbitRadius);
+        orbitHeightOffset = Random.Range(-heightVariation, heightVariation);
+        orbitPhase = Random.Range(0f, Mathf.PI * 2f);
+        orbitAngle = orbitPhase;
+        
+        Debug.Log($"Drone orbit parameters: Radius={orbitRadius}, HeightOffset={orbitHeightOffset}, Phase={orbitPhase}");
+    }
+    
+    void FixedUpdate()
+    {
+        if (shipTransform == null) return;
+        
+        UpdateState();
+        HandleMovement();
+        HandleCombat();
+    }
+    
+    void UpdateState()
+    {
+        float distanceToShip = Vector3.Distance(transform.position, shipTransform.position);
+        
+        switch (currentState)
+        {
+            case DroneState.Approaching:
+                if (distanceToShip <= approachDistance)
+                {
+                    currentState = DroneState.Orbiting;
+                    Debug.Log($"Drone {gameObject.name}: Approaching -> Orbiting (Distance: {distanceToShip})");
+                }
+                break;
+                
+            case DroneState.Orbiting:
+                if (distanceToShip > approachDistance * 1.5f)
+                {
+                    currentState = DroneState.Approaching;
+                    CalculatePath();
+                    Debug.Log($"Drone {gameObject.name}: Orbiting -> Approaching (Distance: {distanceToShip})");
+                }
+                break;
+        }
+    }
+    
+    void HandleMovement()
+    {
+        Vector3 targetPosition = Vector3.zero;
+        
+        switch (currentState)
+        {
+            case DroneState.Approaching:
+                targetPosition = GetNextWaypoint();
+                break;
+                
+            case DroneState.Orbiting:
+                targetPosition = CalculateOrbitPosition();
+                break;
+        }
+        
+        if (targetPosition != Vector3.zero)
+        {
+            MoveToPosition(targetPosition);
+        }
+    }
+    
+    void MoveToPosition(Vector3 targetPosition)
+    {
+        Vector3 direction = (targetPosition - transform.position).normalized;
+        Vector3 newPosition = transform.position + direction * speed * Time.fixedDeltaTime;
+        
+        rb.MovePosition(newPosition);
+        
+        if (direction != Vector3.zero)
+        {
+            Quaternion targetRotation;
+            
+            if (currentState == DroneState.Orbiting && shipTransform != null)
+            {
+                Vector3 toShip = (shipTransform.position - transform.position).normalized;
+                targetRotation = Quaternion.LookRotation(toShip);
+                targetRotation = Quaternion.Euler(0, targetRotation.eulerAngles.y, 0);
+            }
+            else
+            {
+                targetRotation = Quaternion.LookRotation(direction);
+                targetRotation = Quaternion.Euler(0, targetRotation.eulerAngles.y, 0);
+            }
+            
+            rb.MoveRotation(Quaternion.Slerp(rb.rotation, targetRotation, Time.fixedDeltaTime * rotationSpeed));
+        }
+    }
+    
+    Vector3 GetNextWaypoint()
+    {
+        // Если корабль не найден, остаемся на месте
+        if (shipTransform == null)
+        {
+            Debug.LogWarning("Drone: Ship not found, staying in place");
+            return transform.position;
+        }
+        
+        // Если путь пуст или не инициализирован, создаем новый путь
+        if (currentPath == null || currentPath.Count == 0)
+        {
+            Debug.Log("Drone: Path is null or empty, calculating new path");
+            CalculatePath();
+            
+            // Если после расчета путь все еще пуст, движемся прямо к кораблю
+            if (currentPath == null || currentPath.Count == 0)
+            {
+                Debug.Log("Drone: No path found, moving directly to ship");
+                return shipTransform.position;
+            }
+        }
+        
+        // Проверяем, нужно ли обновить путь
+        if (Time.time >= nextPathUpdate || currentWaypointIndex >= currentPath.Count)
+        {
+            Debug.Log($"Drone: Updating path (Time: {Time.time}, NextUpdate: {nextPathUpdate}, WaypointIndex: {currentWaypointIndex}/{currentPath.Count})");
+            CalculatePath();
+            nextPathUpdate = Time.time + 1f;
+        }
+        
+        // Проверяем, что путь не пуст и индекс в пределах диапазона
+        if (currentPath != null && currentPath.Count > 0 && currentWaypointIndex < currentPath.Count)
+        {
+            Vector3 currentWaypoint = currentPath[currentWaypointIndex];
+            float distanceToWaypoint = Vector3.Distance(transform.position, currentWaypoint);
+            
+            Debug.Log($"Drone: Moving to waypoint {currentWaypointIndex}, Distance: {distanceToWaypoint}");
+            
+            // Проверяем, достигли ли точки
+            if (distanceToWaypoint < waypointReachedDistance)
+            {
+                currentWaypointIndex++;
+                Debug.Log($"Drone: Reached waypoint, moving to {currentWaypointIndex}");
+                
+                if (currentWaypointIndex >= currentPath.Count)
+                {
+                    Debug.Log("Drone: Reached end of path, calculating new path");
+                    CalculatePath();
+                }
+            }
+            
+            // Возвращаем текущую точку пути с проверкой
+            return currentPath[Mathf.Min(currentWaypointIndex, currentPath.Count - 1)];
+        }
+        
+        // Если что-то пошло не так, движемся к кораблю
+        Debug.LogWarning("Drone: Path error, moving directly to ship");
+        return shipTransform.position;
+    }
+    
+    Vector3 CalculateOrbitPosition()
+    {
+        if (shipTransform == null) return transform.position;
+        
+        orbitAngle += orbitSpeed * Time.fixedDeltaTime;
+        
+        Vector3 orbitOffset = new Vector3(
+            Mathf.Cos(orbitAngle) * orbitRadius,
+            orbitHeightOffset,
+            Mathf.Sin(orbitAngle) * orbitRadius
+        );
+        
+        return shipTransform.position + orbitOffset;
+    }
+    
+    void CalculatePath()
+    {
+        if (Pathfinder.Instance != null && shipTransform != null)
+        {
+            Debug.Log($"Drone: Calculating path from {transform.position} to {shipTransform.position}");
+            currentPath = Pathfinder.Instance.FindPath(transform.position, shipTransform.position);
+            currentWaypointIndex = 0;
+            
+            if (currentPath == null || currentPath.Count == 0)
+            {
+                Debug.LogWarning("Drone: Pathfinder returned null or empty path");
+                pathCalculationFailed = true;
+                
+                // Создаем прямой путь к кораблю
+                currentPath = new List<Vector3>();
+                currentPath.Add(shipTransform.position);
+                Debug.Log("Drone: Created direct path to ship");
+            }
+            else
+            {
+                pathCalculationFailed = false;
+                Debug.Log($"Drone: Path calculated with {currentPath.Count} waypoints");
+            }
+        }
+        else
+        {
+            Debug.LogWarning("Drone: Cannot calculate path - Pathfinder or ship is null");
+            pathCalculationFailed = true;
+        }
+    }
+    
+    void HandleCombat()
+    {
+        if (currentState == DroneState.Orbiting)
+        {
+            if (Time.time - lastLineOfSightCheck > lineOfSightCheckInterval)
+            {
+                hasLineOfSight = HasLineOfSight();
+                lastLineOfSightCheck = Time.time;
+                
+                Debug.Log($"Drone {gameObject.name}: Line of sight check - {hasLineOfSight}");
+            }
+            
+            if (Time.time >= nextShootTime && hasLineOfSight)
+            {
+                Shoot();
+                nextShootTime = Time.time + shootInterval;
+            }
+        }
+    }
+    
+    void Shoot()
+    {
+        if (bulletPrefab == null)
+        {
+            Debug.LogError($"Drone {gameObject.name}: Bullet prefab is not assigned!");
+            return;
+        }
+        
+        if (shipTransform == null)
+        {
+            Debug.LogError($"Drone {gameObject.name}: Ship transform is null!");
+            return;
+        }
+        
+        Debug.Log($"=== DRONE SHOOTING ===");
+        Debug.Log($"Drone: {gameObject.name}");
+        Debug.Log($"Position: {transform.position}");
+        Debug.Log($"Ship Position: {shipTransform.position}");
+        Debug.Log($"Distance to ship: {Vector3.Distance(transform.position, shipTransform.position)}");
+        Debug.Log($"Has line of sight: {hasLineOfSight}");
+        Debug.Log($"Time since last shot: {Time.time - (nextShootTime - shootInterval)}");
+        
+        Vector3 predictedPosition = shipTransform.position;
+        if (shipController != null)
+        {
+            Rigidbody shipRb = shipController.GetComponent<Rigidbody>();
+            if (shipRb != null)
+            {
+                predictedPosition += shipRb.linearVelocity * predictionTime;
+                Debug.Log($"Ship velocity: {shipRb.linearVelocity}, Predicted position: {predictedPosition}");
+            }
+        }
+        
+        // Используем точку огня вместо позиции дрона
+        Vector3 spawnPosition = firePoint != null ? firePoint.position : transform.position + transform.forward * bulletOffset;
+        
+        Debug.Log($"Bullet spawn position: {spawnPosition}");
+        
+        GameObject bullet = Instantiate(bulletPrefab, spawnPosition, transform.rotation);
+        Rigidbody bulletRb = bullet.GetComponent<Rigidbody>();
+        
+        if (bulletRb != null)
+        {
+            Vector3 shootDirection = (predictedPosition - spawnPosition).normalized;
+            bulletRb.linearVelocity = shootDirection * 25f;
+            
+            // Убедимся, что пуля не сталкивается с дроном
+            Physics.IgnoreCollision(bullet.GetComponent<Collider>(), GetComponent<Collider>());
+            
+            BulletBehaviour bulletBehaviour = bullet.GetComponent<BulletBehaviour>();
+            if (bulletBehaviour != null)
+            {
+                bulletBehaviour.targetTag = "Ship";
+                Debug.Log($"Bullet targetTag set to: {bulletBehaviour.targetTag}");
+            }
+            else
+            {
+                Debug.LogWarning($"Drone {gameObject.name}: BulletBehaviour component not found on bullet!");
+            }
+            
+            Debug.Log($"Drone {gameObject.name}: Bullet fired! Direction: {shootDirection}, Speed: {bulletRb.linearVelocity.magnitude}");
+            Debug.Log($"Bullet position after spawn: {bullet.transform.position}");
+            Debug.Log($"Bullet velocity: {bulletRb.linearVelocity}");
+        }
+        else
+        {
+            Debug.LogWarning($"Drone {gameObject.name}: Rigidbody component not found on bullet!");
+        }
+        
+        Debug.Log($"=== END SHOOT ===");
+    }
+    
+    bool HasLineOfSight()
+    {
+        if (shipTransform == null) 
+        {
+            Debug.LogWarning("Drone: Cannot check line of sight - shipTransform is null");
+            return false;
+        }
+        
+        RaycastHit hit;
+        Vector3 direction = (shipTransform.position - transform.position).normalized;
+        float distance = Vector3.Distance(transform.position, shipTransform.position);
+        
+        Debug.Log($"Drone: Checking line of sight - Distance: {distance}, Direction: {direction}");
+        
+        bool result = !Physics.Raycast(transform.position, direction, out hit, distance, obstacleLayers);
+        
+        if (!result && hit.collider != null)
+        {
+            bool hitShip = ((1 << hit.collider.gameObject.layer) & shipLayer.value) != 0;
+            Debug.Log($"Drone: Raycast hit {hit.collider.gameObject.name} on layer {LayerMask.LayerToName(hit.collider.gameObject.layer)}, hitShip: {hitShip}");
+            
+            if (hitShip)
+            {
+                result = true;
+                Debug.Log("Drone: Hit ship directly, line of sight is clear");
+            }
+        }
+        
+        Debug.Log($"Drone: Line of sight result: {result}");
+        return result;
+    }
+    
+    public void TakeDamage(float damage)
+    {
+        currentHealth -= damage;
+        Debug.Log($"Drone {gameObject.name} took {damage} damage, health: {currentHealth}/{maxHealth}");
+        
+        if (currentHealth <= 0)
+        {
+            Die();
+        }
+    }
+    
+    void Die()
+    {
+        Debug.Log($"Drone {gameObject.name} destroyed");
+        ResourceManager.Instance.AddResource(resourceDrop);
+        
+        if (deathEffect != null)
+        {
+            Instantiate(deathEffect, transform.position, Quaternion.identity);
+        }
+        
+        OnDestroyed?.Invoke(gameObject);
+        Destroy(gameObject);
+    }
+    
+    void OnDrawGizmosSelected()
+    {
+        Gizmos.color = currentState == DroneState.Approaching ? Color.blue : Color.yellow;
+        Gizmos.DrawWireSphere(transform.position, 2f);
+        
+        // Отрисовка точки огня
+        if (firePoint != null)
+        {
+            Gizmos.color = Color.red;
+            Gizmos.DrawWireSphere(firePoint.position, 0.5f);
+        }
+        
+        if (currentPath != null && currentPath.Count > 0)
+        {
+            Gizmos.color = Color.gray;
+            for (int i = 0; i < currentPath.Count - 1; i++)
+            {
+                if (i < currentPath.Count - 1)
+                {
+                    Gizmos.DrawLine(currentPath[i], currentPath[i + 1]);
+                }
+            }
+            
+            // Отмечаем текущую точку пути
+            if (currentWaypointIndex < currentPath.Count)
+            {
+                Gizmos.color = Color.red;
+                Gizmos.DrawWireSphere(currentPath[currentWaypointIndex], 1f);
+            }
+        }
+        
+        if (shipTransform != null && currentState == DroneState.Orbiting)
+        {
+            Gizmos.color = Color.cyan;
+            Vector3 lastPoint = shipTransform.position + new Vector3(orbitRadius, orbitHeightOffset, 0);
+            
+            for (int i = 1; i <= 32; i++)
+            {
+                float angle = (i / 32f) * Mathf.PI * 2;
+                Vector3 point = shipTransform.position + new Vector3(
+                    Mathf.Cos(angle) * orbitRadius,
+                    orbitHeightOffset,
+                    Mathf.Sin(angle) * orbitRadius
+                );
+                Gizmos.DrawLine(lastPoint, point);
+                lastPoint = point;
+            }
+        }
+        
+        if (shipTransform != null)
+        {
+            Gizmos.color = hasLineOfSight ? Color.green : Color.red;
+            Gizmos.DrawLine(transform.position, shipTransform.position);
+        }
+    }
+}
+</file>
+
+<file path="DroneBehaviour.cs.meta">
+fileFormatVersion: 2
+guid: f6bfdcfb8fda1484fa13067ddbf22236
+</file>
+
+<file path="DroneSpawner.cs">
+using UnityEngine;
+using System.Collections.Generic;
+
+public class DroneSpawner : MonoBehaviour
+{
+    [Header("Spawn Settings")]
+    public GameObject dronePrefab;
+    public int dronesPerWave = 3;
+    public float spawnRadius = 60f;
+    public float safeDistanceFromShip = 25f;
+    public float spawnHeightVariance = 10f;
+    
+    [Header("Progression Settings")]
+    public Transform startPoint;
+    public Transform endPoint;
+    public float[] spawnProgressPoints = { 0.2f, 0.4f, 0.6f, 0.8f };
+    
+    [Header("Wave Configuration")]
+    public float waveDelay = 1f;
+    public float droneSpawnInterval = 0.5f;
+    
+    private List<GameObject> activeDrones = new List<GameObject>();
+    private bool[] spawnPointTriggered;
+    private Transform shipTransform;
+    private bool isSpawningWave = false;
+    
+    void Start()
+    {
+        shipTransform = GameObject.FindGameObjectWithTag("Ship")?.transform;
+        spawnPointTriggered = new bool[spawnProgressPoints.Length];
+        
+        if (shipTransform == null)
+        {
+            Debug.LogError("Ship not found!");
+            return;
+        }
+    }
+    
+    void Update()
+    {
+        if (shipTransform == null || isSpawningWave) return;
+        
+        float progress = CalculateProgress();
+        
+        for (int i = 0; i < spawnProgressPoints.Length; i++)
+        {
+            if (!spawnPointTriggered[i] && progress >= spawnProgressPoints[i])
+            {
+                StartCoroutine(SpawnWaveRoutine(i));
+                spawnPointTriggered[i] = true;
+            }
+        }
+    }
+    
+    System.Collections.IEnumerator SpawnWaveRoutine(int waveIndex)
+    {
+        isSpawningWave = true;
+        Debug.Log($"Starting drone wave {waveIndex + 1} spawn");
+        
+        for (int i = 0; i < dronesPerWave; i++)
+        {
+            Vector3 spawnPosition = FindOptimalSpawnPosition();
+            
+            if (spawnPosition != Vector3.zero)
+            {
+                GameObject drone = Instantiate(dronePrefab, spawnPosition, Quaternion.identity);
+                drone.tag = "Drone";
+                
+                DroneBehaviour droneBehaviour = drone.GetComponent<DroneBehaviour>();
+                if (droneBehaviour != null)
+                {
+                    droneBehaviour.OnDestroyed += OnDroneDestroyed;
+                }
+                
+                Rigidbody droneRb = drone.GetComponent<Rigidbody>();
+                if (droneRb != null)
+                {
+                    droneRb.interpolation = RigidbodyInterpolation.Interpolate;
+                    droneRb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+                    droneRb.linearDamping = 0.1f;
+                    droneRb.angularDamping = 0.5f;
+                }
+                
+                activeDrones.Add(drone);
+                Debug.Log($"Drone {i + 1}/{dronesPerWave} spawned at wave {waveIndex + 1}");
+            }
+            
+            yield return new WaitForSeconds(droneSpawnInterval);
+        }
+        
+        isSpawningWave = false;
+        Debug.Log($"Wave {waveIndex + 1} spawn completed");
+    }
+    
+    float CalculateProgress()
+    {
+        if (startPoint == null || endPoint == null) return 0f;
+        
+        float totalDistance = Vector3.Distance(startPoint.position, endPoint.position);
+        float currentDistance = Vector3.Distance(startPoint.position, shipTransform.position);
+        
+        return Mathf.Clamp01(currentDistance / totalDistance);
+    }
+    
+    Vector3 FindOptimalSpawnPosition()
+    {
+        Vector3 bestPosition = Vector3.zero;
+        float bestScore = float.MinValue;
+        
+        for (int attempt = 0; attempt < 10; attempt++)
+        {
+            Vector3 randomDirection = Random.onUnitSphere;
+            randomDirection.y = 0;
+            randomDirection.Normalize();
+            
+            Vector3 spawnPosition = shipTransform.position + randomDirection * spawnRadius;
+            spawnPosition.y += Random.Range(-spawnHeightVariance, spawnHeightVariance);
+            
+            float score = EvaluateSpawnPosition(spawnPosition);
+            
+            if (score > bestScore)
+            {
+                bestScore = score;
+                bestPosition = spawnPosition;
+            }
+        }
+        
+        return bestPosition;
+    }
+    
+    float EvaluateSpawnPosition(Vector3 position)
+    {
+        float score = 0f;
+        
+        float distanceToShip = Vector3.Distance(position, shipTransform.position);
+        if (distanceToShip < safeDistanceFromShip)
+            return float.MinValue;
+        
+        if (distanceToShip > spawnRadius * 0.7f)
+            score += 10f;
+        
+        Collider[] meteors = Physics.OverlapSphere(position, 8f);
+        bool hasMeteorite = false;
+        foreach (Collider meteor in meteors)
+        {
+            if (meteor.CompareTag("Meteorite"))
+            {
+                hasMeteorite = true;
+                break;
+            }
+        }
+        if (!hasMeteorite)
+            score += 20f;
+        
+        if (!HasDronesNearby(position, 12f))
+            score += 15f;
+        
+        return score;
+    }
+    
+    bool HasDronesNearby(Vector3 position, float radius)
+    {
+        foreach (GameObject drone in activeDrones)
+        {
+            if (drone != null && Vector3.Distance(position, drone.transform.position) < radius)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    
+    void OnDroneDestroyed(GameObject drone)
+    {
+        activeDrones.Remove(drone);
+        Debug.Log($"Drone destroyed. Active drones: {activeDrones.Count}");
+    }
+    
+    void OnDrawGizmos()
+    {
+        if (startPoint != null && endPoint != null)
+        {
+            Gizmos.color = Color.cyan;
+            Gizmos.DrawLine(startPoint.position, endPoint.position);
+            
+            Gizmos.color = Color.red;
+            for (int i = 0; i < spawnProgressPoints.Length; i++)
+            {
+                Vector3 spawnPoint = Vector3.Lerp(startPoint.position, endPoint.position, spawnProgressPoints[i]);
+                Gizmos.DrawWireSphere(spawnPoint, 5f);
+            }
+        }
+        
+        if (shipTransform != null)
+        {
+            Gizmos.color = Color.yellow;
+            Gizmos.DrawWireSphere(shipTransform.position, spawnRadius);
+        }
+    }
+}
+</file>
+
+<file path="DroneSpawner.cs.meta">
+fileFormatVersion: 2
+guid: 94aa5e91b16ec474b9f40e369cc66011
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - dronePrefab: {fileID: 4248191217102232856, guid: 2b964cca2766d7b419895a0a5139b000, type: 3}
+  - ship: {fileID: 1562381963135354702, guid: dd4116579aaa6ab4ab0ad1e49e0508e3, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant:
+</file>
+
+<file path="DynamicNodeGenerator.cs">
+using UnityEngine;
+using System.Collections.Generic;
+
+public class DynamicNodeGenerator : MonoBehaviour
+{
+    public static DynamicNodeGenerator Instance;
+    
+    [Header("Generation Settings")]
+    public float nodeSpacing = 30f;
+    public float generationRadius = 100f;
+    public float updateInterval = 2f;
+    public GameObject nodePrefab;
+    
+    [Header("References")]
+    public Transform shipTransform;
+    
+    private List<Node> allNodes = new List<Node>();
+    private float nextUpdate;
+    private Vector3 lastShipPosition;
+    
+    void Awake()
+    {
+        if (Instance == null)
+        {
+            Instance = this;
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
+    }
+    
+    void Start()
+    {
+        nextUpdate = Time.time;
+        lastShipPosition = shipTransform.position;
+        GenerateInitialNodes();
+    }
+    
+    void Update()
+    {
+        if (Time.time >= nextUpdate)
+        {
+            UpdateNodeNetwork();
+            nextUpdate = Time.time + updateInterval;
+        }
+    }
+    
+    void GenerateInitialNodes()
+    {
+        // Генерируем узлы вокруг начальной позиции корабля
+        for (float x = -generationRadius; x <= generationRadius; x += nodeSpacing)
+        {
+            for (float z = -generationRadius; z <= generationRadius; z += nodeSpacing)
+            {
+                Vector3 position = new Vector3(x, 0, z) + shipTransform.position;
+                CreateNode(position);
+            }
+        }
+    }
+    
+    void UpdateNodeNetwork()
+    {
+        // Проверяем, переместился ли корабль значительно
+        if (Vector3.Distance(shipTransform.position, lastShipPosition) > nodeSpacing)
+        {
+            GenerateNodesInDirection(shipTransform.position - lastShipPosition);
+            lastShipPosition = shipTransform.position;
+        }
+        
+        // Удаляем узлы, которые слишком далеко от корабля
+        RemoveDistantNodes();
+    }
+    
+    void GenerateNodesInDirection(Vector3 direction)
+    {
+        direction = direction.normalized;
+        
+        // Генерируем новые узлы в направлении движения корабля
+        for (int i = 0; i < 5; i++)
+        {
+            Vector3 basePos = shipTransform.position + direction * generationRadius;
+            
+            for (float x = -nodeSpacing; x <= nodeSpacing; x += nodeSpacing)
+            {
+                for (float z = -nodeSpacing; z <= nodeSpacing; z += nodeSpacing)
+                {
+                    Vector3 offset = new Vector3(x, 0, z);
+                    Vector3 position = basePos + offset;
+                    
+                    // Проверяем, нет ли уже узла рядом
+                    if (!HasNodeNearby(position, nodeSpacing * 0.5f))
+                    {
+                        CreateNode(position);
+                    }
+                }
+            }
+        }
+    }
+    
+    void CreateNode(Vector3 position)
+    {
+        GameObject nodeObj = Instantiate(nodePrefab, position, Quaternion.identity, transform);
+        Node node = nodeObj.GetComponent<Node>();
+        allNodes.Add(node);
+    }
+    
+    bool HasNodeNearby(Vector3 position, float radius)
+    {
+        foreach (Node node in allNodes)
+        {
+            if (node != null && Vector3.Distance(node.transform.position, position) < radius)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    
+    void RemoveDistantNodes()
+    {
+        float maxDistance = generationRadius * 1.5f;
+        
+        for (int i = allNodes.Count - 1; i >= 0; i--)
+        {
+            if (allNodes[i] == null || 
+                Vector3.Distance(allNodes[i].transform.position, shipTransform.position) > maxDistance)
+            {
+                Destroy(allNodes[i].gameObject);
+                allNodes.RemoveAt(i);
+            }
+        }
+    }
+    
+    public List<Node> GetAllNodes()
+    {
+        return allNodes;
+    }
+    
+    public Node FindNearestNode(Vector3 position)
+    {
+        Node nearest = null;
+        float minDistance = float.MaxValue;
+        
+        foreach (Node node in allNodes)
+        {
+            if (node != null && node.isWalkable)
+            {
+                float distance = Vector3.Distance(position, node.transform.position);
+                if (distance < minDistance)
+                {
+                    minDistance = distance;
+                    nearest = node;
+                }
+            }
+        }
+        
+        return nearest;
+    }
+    
+    void OnDrawGizmos()
+    {
+        if (shipTransform != null)
+        {
+            Gizmos.color = Color.yellow;
+            Gizmos.DrawWireSphere(shipTransform.position, generationRadius);
+        }
+    }
+}
+</file>
+
+<file path="DynamicNodeGenerator.cs.meta">
+fileFormatVersion: 2
+guid: 3255ff2335f0c584196887ad1c9c10d0
+</file>
+
+<file path="GravityGun.cs">
+using UnityEngine;
+using System.Linq;
+
+public class GravityGun : MonoBehaviour
+{
+    [Header("Gravity Gun Settings")]
+    public Transform gravityPoint; // Точка фокуса (дочерний объект корабля)
+    public Camera shipCamera; // Камера корабля для Raycast
+    public float attractionRadius = 10f; // Радиус притяжения
+    public float attractionForce = 500f; // Сила притяжения
+    public float attractionInterval = 0.1f; // Интервал обновления силы и урона
+    public LayerMask attractableLayers; // Слои для метеоритов и врагов
+
+    [Header("Damage Settings")]
+    public float maxDamage = 100f; // Увеличен для теста
+
+    private float nextAttractionTime = 0f;
+
+    void Update()
+    {
+        if (Input.GetMouseButton(1)) // Правая кнопка мыши
+        {
+            Debug.Log("Gravity Gun activated");
+            AttractObjects();
+        }
+    }
+
+    void AttractObjects()
+    {
+        if (Time.time >= nextAttractionTime)
+        {
+            // Определяем точку фокуса через Raycast от камеры
+            Ray ray = shipCamera.ScreenPointToRay(Input.mousePosition);
+            RaycastHit hit;
+            if (Physics.Raycast(ray, out hit))
+            {
+                gravityPoint.position = hit.point;
+                Debug.Log($"Raycast hit at: {hit.point}");
+            }
+            else
+            {
+                gravityPoint.position = ray.origin + ray.direction * 20f;
+                Debug.Log($"No Raycast hit, gravity point set to: {gravityPoint.position}");
+            }
+
+            // Притягиваем объекты в радиусе и наносим урон
+            Collider[] colliders = Physics.OverlapSphere(gravityPoint.position, attractionRadius, attractableLayers);
+            Debug.Log($"Found {colliders.Length} colliders in radius, LayerMask: {attractableLayers.value}");
+            foreach (Collider collider in colliders)
+            {
+                Rigidbody rb = collider.GetComponent<Rigidbody>();
+                if (rb != null)
+                {
+                    Vector3 direction = gravityPoint.position - collider.transform.position;
+                    rb.AddForce(direction.normalized * attractionForce * Time.fixedDeltaTime, ForceMode.Force);
+                    Debug.Log($"Attracting object: {collider.gameObject.name}, Tag: {collider.gameObject.tag}, Layer: {LayerMask.LayerToName(collider.gameObject.layer)}, Components: {string.Join(", ", collider.gameObject.GetComponents<Component>().Select(c => c.GetType().Name))}");
+
+                    // Рассчитываем урон на основе расстояния
+                    float distance = direction.magnitude;
+                    float damage = maxDamage * (1 - (distance / attractionRadius));
+                    Debug.Log($"Calculated damage: {damage} for {collider.gameObject.name}, Distance: {distance}");
+
+                    // Проверяем наличие компонента Meteorite
+                    Meteorite meteorite = collider.GetComponent<Meteorite>();
+                    if (meteorite != null && damage > 0)
+                    {
+                        meteorite.TakeDamage(damage);
+                        Debug.Log($"Applying damage: {damage} to {collider.gameObject.name} (Meteorite)");
+                    }
+                    else if (damage > 0) // Если нет Meteorite, лог ошибку только при положительном уроне
+                    {
+                        Debug.LogWarning($"No Meteorite component found on {collider.gameObject.name}, Tag: {collider.gameObject.tag}, Components: {string.Join(", ", collider.gameObject.GetComponents<Component>().Select(c => c.GetType().Name))}");
+                    }
+                }
+                else
+                {
+                    Debug.LogWarning($"Object {collider.gameObject.name} has no Rigidbody");
+                }
+            }
+
+            nextAttractionTime = Time.time + attractionInterval;
+        }
+    }
+}
+</file>
+
+<file path="GravityGun.cs.meta">
+fileFormatVersion: 2
+guid: 7a2ca7a52457fe042936494fbb357334
+</file>
+
+<file path="m.cs">
+using UnityEngine;
+using UnityEngine.UI;
+
+public class StartMessage : MonoBehaviour
+{
+    private Text startText; // Ссылка на текстовый компонент
+
+    void Start()
+    {
+        // Ищем текстовый компонент среди дочерних объектов
+        startText = GetComponentInChildren<Text>();
+        if (startText != null)
+        {
+            startText.gameObject.SetActive(true);
+            Debug.Log("Начальное сообщение отображено");
+        }
+        else
+        {
+            Debug.LogError("Текстовый компонент не найден среди дочерних объектов!");
+        }
+    }
+
+    void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.Space))
+        {
+            if (startText != null)
+            {
+                startText.gameObject.SetActive(false);
+                Debug.Log("Начальное сообщение скрыто");
+            }
+        }
+    }
+}
+</file>
+
+<file path="m.cs.meta">
+fileFormatVersion: 2
+guid: 84834fb3f55848043acb3eea84fb67da
+</file>
+
+<file path="Meteorite.cs">
+using UnityEngine;
+using System.Linq;
+
+public class Meteorite : MonoBehaviour
+{
+    [Header("Meteorite Settings")]
+    public float damage = 10f; // Урон, наносимый кораблю
+    public float health = 50f; // Здоровье метеорита
+    public float resourceDrop = 10f; // Ресурс от разрушения
+    public GameObject destructionEffect; // Префаб эффекта разрушения (опционально)
+
+    void Start()
+    {
+        Debug.Log($"Meteorite {gameObject.name} initialized, Tag: {gameObject.tag}, Layer: {LayerMask.LayerToName(gameObject.layer)}, Components: {string.Join(", ", GetComponents<Component>().Select(c => c.GetType().Name))}");
+        if (destructionEffect == null)
+        {
+            Debug.LogWarning($"Destruction effect not assigned for {gameObject.name}");
+        }
+    }
+
+    void OnCollisionEnter(Collision collision)
+    {
+        if (collision.gameObject.CompareTag("Ship"))
+        {
+            ShipController shipController = collision.gameObject.GetComponent<ShipController>();
+            if (shipController != null)
+            {
+                shipController.TakeDamage(damage);
+                shipController.Shake();
+                Debug.Log($"Meteorite hit ship, dealt {damage} damage");
+            }
+            ResourceManager.Instance.AddResource(resourceDrop);
+            if (destructionEffect != null)
+            {
+                GameObject effect = Instantiate(destructionEffect, transform.position, Quaternion.identity);
+                ParticleSystem ps = effect.GetComponent<ParticleSystem>();
+                if (ps != null) Destroy(effect, ps.main.duration);
+                Debug.Log($"Destruction effect instantiated for {gameObject.name} on collision");
+            }
+            else
+            {
+                Debug.LogWarning($"Destruction effect not assigned for {gameObject.name}");
+            }
+            Destroy(gameObject);
+        }
+    }
+
+    public void TakeDamage(float damageAmount)
+    {
+        health -= damageAmount;
+        Debug.Log($"Meteorite {gameObject.name} took {damageAmount} damage, remaining health: {health}");
+        if (health <= 0)
+        {
+            ResourceManager.Instance.AddResource(resourceDrop);
+            if (destructionEffect != null)
+            {
+                GameObject effect = Instantiate(destructionEffect, transform.position, Quaternion.identity);
+                ParticleSystem ps = effect.GetComponent<ParticleSystem>();
+                if (ps != null) Destroy(effect, ps.main.duration);
+                Debug.Log($"Destruction effect instantiated for {gameObject.name} by damage");
+            }
+            else
+            {
+                Debug.LogWarning($"Destruction effect not assigned for {gameObject.name}");
+            }
+            Destroy(gameObject);
+            Debug.Log($"Meteorite {gameObject.name} destroyed, resource dropped: {resourceDrop}");
+        }
+    }
+}
+</file>
+
+<file path="Meteorite.cs.meta">
+fileFormatVersion: 2
+guid: a33e8826810c9634bbd9218e30264fa7
+</file>
+
+<file path="MeteoriteSpawner.cs">
+using UnityEngine;
+using System.Linq;
+
+public class MeteoriteSpawner : MonoBehaviour
+{
+    [Header("Meteorite Settings")]
+    public GameObject meteoritePrefab; // Префаб метеорита
+    public int numberOfClusters = 5; // Количество скоплений
+    public int meteoritesPerCluster = 10; // Метеоритов в каждом скоплении
+    public float spawnRadius = 100f; // Радиус области спавна
+    public float clusterRadius = 5f; // Радиус скопления
+    public Transform shipTransform; // Трансформ корабля
+    public Collider shipCollider; // Коллайдер корабля
+
+    void Start()
+    {
+        if (meteoritePrefab == null)
+        {
+            Debug.LogError("Meteorite prefab is not assigned! Please assign Meteorite.prefab in the Inspector.");
+            return;
+        }
+        if (shipTransform == null)
+        {
+            Debug.LogError("Ship transform is not assigned! Please assign the ship's Transform in the Inspector.");
+            return;
+        }
+        if (shipCollider == null)
+        {
+            Debug.LogError("Ship collider is not assigned! Please assign the ship's Collider in the Inspector.");
+            return;
+        }
+        if (meteoritePrefab.GetComponent<Meteorite>() == null)
+        {
+            Debug.LogError($"Meteorite prefab {meteoritePrefab.name} does not have Meteorite component!");
+            return;
+        }
+        if (meteoritePrefab.GetComponent<Rigidbody>() == null)
+        {
+            Debug.LogError($"Meteorite prefab {meteoritePrefab.name} does not have Rigidbody component!");
+            return;
+        }
+
+        Debug.Log("Starting meteorite spawn process...");
+        for (int c = 0; c < numberOfClusters; c++)
+        {
+            Vector3 clusterCenter = GetRandomPositionOutsideShip();
+            Debug.Log($"Cluster {c} center at: {clusterCenter}");
+            for (int m = 0; m < meteoritesPerCluster; m++)
+            {
+                Vector3 meteoritePosition;
+                int attempts = 0;
+                const int maxAttempts = 50;
+                do
+                {
+                    Vector3 offset = Random.insideUnitSphere * clusterRadius;
+                    meteoritePosition = clusterCenter + offset;
+                    attempts++;
+                    if (attempts > maxAttempts)
+                    {
+                        Debug.LogWarning($"Failed to find valid position for meteorite in cluster {c}, using cluster center");
+                        meteoritePosition = clusterCenter;
+                        break;
+                    }
+                } while (IsPositionInsideShip(meteoritePosition));
+                GameObject meteorite = Instantiate(meteoritePrefab, meteoritePosition, Random.rotation);
+                meteorite.layer = LayerMask.NameToLayer("Minimap");
+                if (meteorite.GetComponent<Meteorite>() == null)
+                {
+                    Debug.LogError($"Spawned meteorite {meteorite.name} does not have Meteorite component!");
+                }
+                Debug.Log($"Spawned meteorite {meteorite.name} at {meteoritePosition}, Tag: {meteorite.tag}, Layer: {LayerMask.LayerToName(meteorite.layer)}, Components: {string.Join(", ", meteorite.GetComponents<Component>().Select(c => c.GetType().Name))}");
+            }
+        }
+    }
+
+    Vector3 GetRandomPositionOutsideShip()
+    {
+        Vector3 position;
+        int attempts = 0;
+        const int maxAttempts = 50;
+        do
+        {
+            Vector3 randomDirection = Random.insideUnitSphere * spawnRadius;
+            position = shipTransform.position + randomDirection;
+            attempts++;
+            if (attempts > maxAttempts)
+            {
+                Debug.LogWarning($"Failed to find valid position for cluster center, using fallback position");
+                return shipTransform.position + randomDirection.normalized * spawnRadius;
+            }
+        } while (IsPositionInsideShip(position));
+        return position;
+    }
+
+    bool IsPositionInsideShip(Vector3 position)
+    {
+        if (shipCollider == null)
+        {
+            Debug.LogError("Ship collider is null, cannot check position!");
+            return false;
+        }
+        if (shipCollider is BoxCollider boxCollider)
+        {
+            return boxCollider.bounds.Contains(position);
+        }
+        else if (shipCollider is SphereCollider sphereCollider)
+        {
+            float distance = Vector3.Distance(position, shipCollider.transform.position);
+            return distance < sphereCollider.radius * shipCollider.transform.lossyScale.x;
+        }
+        else
+        {
+            Debug.LogWarning("Ship collider is not BoxCollider or SphereCollider, using bounds.Contains");
+            return shipCollider.bounds.Contains(position);
+        }
+    }
+}
+</file>
+
+<file path="MeteoriteSpawner.cs.meta">
+fileFormatVersion: 2
+guid: 1cac20b6d8be0d14d839ed804e9002d9
+</file>
+
+<file path="MinimapCameraFollow.cs">
+using UnityEngine;
+
+public class MinimapCameraFollow : MonoBehaviour
+{
+    public Transform target; // Ссылка на корабль (Ship)
+
+    void LateUpdate()
+    {
+        if (target != null)
+        {
+            Vector3 newPosition = target.position + Vector3.up * 100; // Камера над кораблём
+            transform.position = newPosition;
+            Debug.Log($"MinimapCamera position: {newPosition}");
+        }
+        else
+        {
+            Debug.LogError("Target для MinimapCamera не назначен!");
+        }
+    }
+}
+</file>
+
+<file path="MinimapCameraFollow.cs.meta">
+fileFormatVersion: 2
+guid: b5ed87a5b65ae2c47964d1c09c714393
+</file>
+
+<file path="MinimapTargetIndicator.cs">
+using UnityEngine;
+using UnityEngine.UI;
+
+public class MinimapTargetIndicator : MonoBehaviour
+{
+    [Header("References")]
+    public Camera minimapCamera; // Камера мини-карты
+    public RawImage minimapRawImage; // UI RawImage мини-карты
+    public RectTransform targetIndicator; // UI-индикатор для TargetPoint
+    public Transform targetPoint; // Объект TargetPoint
+
+    void Update()
+    {
+        if (targetPoint != null && minimapCamera != null && minimapRawImage != null && targetIndicator != null)
+        {
+            // Получаем позицию TargetPoint в пространстве экрана мини-карты
+            Vector3 viewportPoint = minimapCamera.WorldToViewportPoint(targetPoint.position);
+            Debug.Log($"TargetPoint viewport: {viewportPoint}");
+
+            // Зажимаем координаты в пределах [0, 1]
+            float normalizedX = Mathf.Clamp(viewportPoint.x, 0f, 1f);
+            float normalizedY = Mathf.Clamp(viewportPoint.y, 0f, 1f);
+
+            // Получаем размеры мини-карты
+            RectTransform minimapRect = minimapRawImage.GetComponent<RectTransform>();
+
+            // Вычисляем позицию индикатора
+            float uiX = (normalizedX - 0.5f) * minimapRect.sizeDelta.x;
+            float uiY = (normalizedY - 0.5f) * minimapRect.sizeDelta.y;
+
+            // Устанавливаем позицию индикатора
+            targetIndicator.anchoredPosition = new Vector2(uiX, uiY);
+            targetIndicator.gameObject.SetActive(true);
+
+            // Проверяем, зажат ли индикатор на границе
+            bool isClamped = viewportPoint.x < 0 || viewportPoint.x > 1 || viewportPoint.y < 0 || viewportPoint.y > 1;
+            Debug.Log($"TargetIndicator position: {targetIndicator.anchoredPosition}, Clamped: {isClamped}");
+        }
+        else
+        {
+            if (targetIndicator != null)
+            {
+                targetIndicator.gameObject.SetActive(false);
+                Debug.LogWarning("Одна из ссылок (minimapCamera, minimapRawImage, targetIndicator, targetPoint) не назначена!");
+            }
+        }
+    }
+}
+</file>
+
+<file path="MinimapTargetIndicator.cs.meta">
+fileFormatVersion: 2
+guid: 1f5ed9abfe63c5c448da6a18e8c5d41e
+</file>
+
+<file path="Node.cs">
+using UnityEngine;
+using System.Collections.Generic;
+
+public class Node : MonoBehaviour
+{
+    [Header("Node Settings")]
+    public float radius = 15f;
+    public bool isWalkable = true;
+    public float updateInterval = 1f;
+    
+    [Header("Connections")]
+    public List<Node> connectedNodes = new List<Node>();
+    
+    private float nextUpdate;
+    
+    void Start()
+    {
+        nextUpdate = Time.time;
+        AutoConnectNearbyNodes();
+    }
+    
+    void Update()
+    {
+        if (Time.time >= nextUpdate)
+        {
+            CheckWalkable();
+            UpdateConnections();
+            nextUpdate = Time.time + updateInterval;
+        }
+    }
+    
+    void CheckWalkable()
+    {
+        // Проверяем только метеориты (убрали несуществующий тег Destructible)
+        Collider[] obstacles = Physics.OverlapSphere(transform.position, radius);
+        isWalkable = true;
+        
+        foreach (Collider obstacle in obstacles)
+        {
+            if (obstacle.CompareTag("Meteorite"))
+            {
+                isWalkable = false;
+                break;
+            }
+        }
+    }
+    
+    void AutoConnectNearbyNodes()
+    {
+        // Находим все узлы в радиусе связи
+        Collider[] nodeColliders = Physics.OverlapSphere(transform.position, radius * 2f);
+        
+        foreach (Collider col in nodeColliders)
+        {
+            Node otherNode = col.GetComponent<Node>();
+            if (otherNode != null && otherNode != this && !connectedNodes.Contains(otherNode))
+            {
+                connectedNodes.Add(otherNode);
+                otherNode.connectedNodes.Add(this);
+            }
+        }
+    }
+    
+    void UpdateConnections()
+    {
+        // Удаляем недоступные соединения
+        for (int i = connectedNodes.Count - 1; i >= 0; i--)
+        {
+            if (connectedNodes[i] == null || !HasDirectPath(connectedNodes[i]))
+            {
+                connectedNodes.RemoveAt(i);
+            }
+        }
+        
+        // Добавляем новые соединения
+        AutoConnectNearbyNodes();
+    }
+    
+    bool HasDirectPath(Node targetNode)
+    {
+        Vector3 direction = targetNode.transform.position - transform.position;
+        float distance = direction.magnitude;
+        
+        RaycastHit hit;
+        return !Physics.SphereCast(transform.position, radius * 0.3f, direction.normalized, out hit, distance);
+    }
+    
+    public List<Node> GetReachableNeighbors()
+    {
+        List<Node> neighbors = new List<Node>();
+        
+        foreach (Node node in connectedNodes)
+        {
+            if (node != null && node.isWalkable && HasDirectPath(node))
+            {
+                neighbors.Add(node);
+            }
+        }
+        
+        return neighbors;
+    }
+    
+    void OnDrawGizmos()
+    {
+        Gizmos.color = isWalkable ? Color.green : Color.red;
+        Gizmos.DrawWireSphere(transform.position, radius);
+        
+        Gizmos.color = Color.blue;
+        foreach (Node node in connectedNodes)
+        {
+            if (node != null)
+            {
+                Gizmos.DrawLine(transform.position, node.transform.position);
+            }
+        }
+    }
+}
+</file>
+
+<file path="Node.cs.meta">
+fileFormatVersion: 2
+guid: 1ca97a08a6a764d48ae87ae0dc992fe6
+</file>
+
+<file path="Pathfinder.cs">
+using UnityEngine;
+using System.Collections.Generic;
+
+public class Pathfinder : MonoBehaviour
+{
+    public static Pathfinder Instance;
+    
+    private void Awake()
+    {
+        if (Instance == null)
+        {
+            Instance = this;
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
+    }
+    
+    public List<Vector3> FindPath(Vector3 startPos, Vector3 targetPos)
+    {
+        if (DynamicNodeGenerator.Instance == null)
+        {
+            Debug.LogError("DynamicNodeGenerator not found!");
+            return null;
+        }
+        
+        Node startNode = DynamicNodeGenerator.Instance.FindNearestNode(startPos);
+        Node targetNode = DynamicNodeGenerator.Instance.FindNearestNode(targetPos);
+        
+        if (startNode == null || targetNode == null)
+        {
+            return null;
+        }
+        
+        return FindPath(startNode, targetNode);
+    }
+    
+    public List<Vector3> FindPath(Node startNode, Node targetNode)
+    {
+        List<Node> openSet = new List<Node>();
+        HashSet<Node> closedSet = new HashSet<Node>();
+        
+        Dictionary<Node, Node> cameFrom = new Dictionary<Node, Node>();
+        Dictionary<Node, float> gScore = new Dictionary<Node, float>();
+        Dictionary<Node, float> fScore = new Dictionary<Node, float>();
+        
+        openSet.Add(startNode);
+        gScore[startNode] = 0;
+        fScore[startNode] = Heuristic(startNode, targetNode);
+        
+        while (openSet.Count > 0)
+        {
+            Node current = GetLowestFScoreNode(openSet, fScore);
+            
+            if (current == targetNode)
+            {
+                return ReconstructPath(cameFrom, current);
+            }
+            
+            openSet.Remove(current);
+            closedSet.Add(current);
+            
+            List<Node> neighbors = current.GetReachableNeighbors();
+            foreach (Node neighbor in neighbors)
+            {
+                if (closedSet.Contains(neighbor))
+                    continue;
+                
+                float tentativeGScore = gScore[current] + GetDistance(current, neighbor);
+                
+                if (!openSet.Contains(neighbor))
+                {
+                    openSet.Add(neighbor);
+                }
+                else if (tentativeGScore >= gScore[neighbor])
+                {
+                    continue;
+                }
+                
+                cameFrom[neighbor] = current;
+                gScore[neighbor] = tentativeGScore;
+                fScore[neighbor] = gScore[neighbor] + Heuristic(neighbor, targetNode);
+            }
+        }
+        
+        return null;
+    }
+    
+    private float Heuristic(Node a, Node b)
+    {
+        return Vector3.Distance(a.transform.position, b.transform.position);
+    }
+    
+    private float GetDistance(Node a, Node b)
+    {
+        return Vector3.Distance(a.transform.position, b.transform.position);
+    }
+    
+    private Node GetLowestFScoreNode(List<Node> openSet, Dictionary<Node, float> fScore)
+    {
+        Node lowest = openSet[0];
+        float lowestScore = fScore.ContainsKey(lowest) ? fScore[lowest] : float.MaxValue;
+        
+        for (int i = 1; i < openSet.Count; i++)
+        {
+            Node node = openSet[i];
+            float score = fScore.ContainsKey(node) ? fScore[node] : float.MaxValue;
+            if (score < lowestScore)
+            {
+                lowest = node;
+                lowestScore = score;
+            }
+        }
+        
+        return lowest;
+    }
+    
+    private List<Vector3> ReconstructPath(Dictionary<Node, Node> cameFrom, Node current)
+    {
+        List<Vector3> path = new List<Vector3>();
+        path.Add(current.transform.position);
+        
+        while (cameFrom.ContainsKey(current))
+        {
+            current = cameFrom[current];
+            path.Insert(0, current.transform.position);
+        }
+        
+        return path;
+    }
+}
+</file>
+
+<file path="Pathfinder.cs.meta">
+fileFormatVersion: 2
+guid: 449e5aca9719a8e45bd726553d2a4ab9
+</file>
+
+<file path="PlayerController.cs">
+using UnityEngine;
+
+[RequireComponent(typeof(CharacterController))]
+public class PlayerController : MonoBehaviour
+{
+    [Header("Movement Settings")]
+    public float moveSpeed = 5f;
+    public float rotationSpeed = 100f;
+
+    [Header("Camera Settings")]
+    public Transform cameraPivot;
+    public float mouseSensitivity = 100f;
+    public float minVerticalAngle = -90f;
+    public float maxVerticalAngle = 90f;
+
+    private CharacterController controller;
+    private float verticalRotation;
+
+    void Start()
+    {
+        controller = GetComponent<CharacterController>();
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
+        verticalRotation = 0f;
+
+        if (cameraPivot != null && cameraPivot.GetComponent<Camera>() != null)
+        {
+            cameraPivot.GetComponent<Camera>().enabled = true;
+        }
+    }
+
+    void Update()
+    {
+        HandleMovement();
+        HandleCameraRotation();
+        Debug.Log($"Vertical Rotation: {verticalRotation}");
+    }
+
+    void HandleMovement()
+    {
+        float horizontal = Input.GetAxis("Horizontal");
+        float vertical = Input.GetAxis("Vertical");
+
+        Vector3 moveDirection = transform.TransformDirection(
+            new Vector3(horizontal, 0f, vertical)
+        ).normalized;
+
+        controller.SimpleMove(moveDirection * moveSpeed);
+    }
+
+    void HandleCameraRotation()
+    {
+        float mouseX = Input.GetAxis("Mouse X") * mouseSensitivity * Time.deltaTime;
+        float mouseY = Input.GetAxis("Mouse Y") * mouseSensitivity * Time.deltaTime;
+
+        verticalRotation -= mouseY;
+        verticalRotation = Mathf.Clamp(verticalRotation, minVerticalAngle, maxVerticalAngle);
+        cameraPivot.localRotation = Quaternion.Euler(verticalRotation, 0f, 0f);
+
+        transform.Rotate(Vector3.up * mouseX);
+    }
+
+    // Добавляем метод для сброса verticalRotation
+    public void ResetVerticalRotation()
+    {
+        verticalRotation = 0f;
+    }
+}
+</file>
+
+<file path="PlayerController.cs.meta">
+fileFormatVersion: 2
+guid: abfc6adc7f9c4584598b514acf9aa995
+</file>
+
+<file path="RepairStation.cs">
+using UnityEngine;
+using TMPro;
+using UnityEngine.UI;
+
+public class RepairStation : MonoBehaviour
+{
+    [Header("Settings")]
+    public float repairInterval = 1f; // Интервал восстановления здоровья
+    public float repairAmount = 5f; // Урон, восстанавливаемый за интервал
+    public float interactionDistance = 5f; // Расстояние для отображения интерфейса
+
+    [Header("References")]
+    public TextMeshProUGUI statusText; // Текст "ВКЛ" или "ВЫКЛ"
+    public Slider resourceSlider; // Полоска ресурса
+    public ShipController shipController; // Ссылка на корабль
+    public CapsuleHealth[] capsules; // Ссылки на капсулы
+
+    private bool isActive = false;
+    private GameObject drone;
+    private float nextRepairTime = 0f;
+
+    void Start()
+    {
+        // Проверяем ссылки
+        if (statusText == null)
+        {
+            Debug.LogError("statusText not assigned!");
+        }
+        if (resourceSlider == null)
+        {
+            Debug.LogError("resourceSlider not assigned!");
+        }
+        if (shipController == null)
+        {
+            Debug.LogError("shipController not assigned!");
+        }
+        if (capsules == null || capsules.Length == 0)
+        {
+            Debug.LogError("capsules not assigned!");
+        }
+    }
+
+    void Update()
+    {
+        // Проверка расстояния до игрока
+        PlayerController player = FindObjectOfType<PlayerController>();
+        if (player != null)
+        {
+            float distance = Vector3.Distance(transform.position, player.transform.position);
+            if (distance < interactionDistance)
+            {
+                // Отображаем интерфейс
+                if (statusText != null)
+                {
+                    statusText.text = isActive ? "Станция починки(ВКЛ): Е" : "Станция починки(ВЫКЛ): Е";
+                }
+                if (resourceSlider != null)
+                {
+                    resourceSlider.value = ResourceManager.Instance.currentResource / ResourceManager.Instance.maxResource;
+                }
+
+                // Включение/выключение на E
+                if (Input.GetKeyDown(KeyCode.E))
+                {
+                    ToggleStation();
+                }
+            }
+        }
+
+        if (isActive)
+        {
+            // Уменьшение ресурса
+            ResourceManager.Instance.DrainResource(ResourceManager.Instance.resourceDrainRate * Time.deltaTime);
+            if (ResourceManager.Instance.currentResource <= 0)
+            {
+                ToggleStation(); // Отключаем при нулевом ресурсе
+            }
+
+            // Восстановление здоровья
+            if (Time.time >= nextRepairTime)
+            {
+                Repair();
+                nextRepairTime = Time.time + repairInterval;
+            }
+        }
+    }
+
+    void ToggleStation()
+    {
+        isActive = !isActive;
+        if (isActive)
+        {
+            Debug.Log("Repair Station activated");
+        }
+        else
+        {
+            Debug.Log("RepairStation deactivated");
+        }
+    }
+
+    void Repair()
+    {
+        // Восстановление здоровья корабля
+        if (shipController != null)
+        {
+            shipController.TakeDamage(-repairAmount); // Отрицательный урон для восстановления
+            Debug.Log("Ship health restored: " + repairAmount);
+        }
+
+        // Восстановление здоровья капсул
+        foreach (CapsuleHealth capsule in capsules)
+        {
+            if (capsule != null)
+            {
+                capsule.TakeDamage(-repairAmount); // Отрицательный урон для восстановления
+                Debug.Log("Capsule health restored: " + repairAmount);
+            }
+        }
+        Debug.Log("Repair performed, health restored");
+    }
+}
+</file>
+
+<file path="RepairStation.cs.meta">
+fileFormatVersion: 2
+guid: 5c72ce49c7be5364bb7f625857d6c162
+</file>
+
+<file path="repomix-output.txt.meta">
+fileFormatVersion: 2
+guid: 296a3ed40e7b40e4e830b435faeea7a4
+TextScriptImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant:
+</file>
+
+<file path="ResourceManager.cs">
+using UnityEngine;
+
+public class ResourceManager : MonoBehaviour
+{
+    public static ResourceManager Instance { get; private set; }
+
+    [Header("Resource Settings")]
+    public float maxResource = 100f;
+    public float currentResource = 0f;
+    public float resourceDrainRate = 1f; // Уменьшение ресурса в секунду при активной станции
+
+
+    void Awake()
+    {
+        if (Instance == null)
+        {
+            Instance = this;
+            DontDestroyOnLoad(gameObject);
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
+    }
+
+    public void AddResource(float amount)
+    {
+        currentResource += amount;
+        currentResource = Mathf.Clamp(currentResource, 0f, maxResource);
+        Debug.Log($"Resource added: {amount}, Current: {currentResource}/{maxResource}");
+    }
+
+    public void DrainResource(float amount)
+    {
+        currentResource -= amount;
+        currentResource = Mathf.Clamp(currentResource, 0f, maxResource);
+        Debug.Log($"Resource drained: {amount}, Current: {currentResource}/{maxResource}");
+    }
+}
+</file>
+
+<file path="ResourceManager.cs.meta">
+fileFormatVersion: 2
+guid: 88ca995af9441a34698092e389d7f157
+</file>
+
+<file path="ScreenHealthBar.cs">
+using UnityEngine;
+using UnityEngine.UI;
+
+public class ScreenHealthBar : MonoBehaviour
+{
+    [Header("References")]
+    public CapsuleHealth capsuleHealth;
+    private Slider healthSlider;
+
+    void Start()
+    {
+        healthSlider = GetComponent<Slider>();
+        if (capsuleHealth == null)
+        {
+            Debug.LogError($"CapsuleHealth не назначен для {gameObject.name}!");
+        }
+    }
+
+    void Update()
+    {
+        if (capsuleHealth != null && healthSlider != null)
+        {
+            healthSlider.value = capsuleHealth.GetHealthPercentage();
+        }
+    }
+}
+</file>
+
+<file path="ScreenHealthBar.cs.meta">
+fileFormatVersion: 2
+guid: ea1c33996e623a94ab585502c58d5f0a
+</file>
+
+<file path="ShipController.cs">
+using UnityEngine;
+
+[RequireComponent(typeof(Rigidbody))]
+public class ShipController : MonoBehaviour
+{
+    [Header("Movement Settings")]
+    public float mainThrust = 30000f;
+    public float maxSpeed = 100000f;
+    public float boostMultiplier = 3f;
+
+    [Header("Rotation Settings")]
+    public float mouseSensitivity = 100f;
+    public float rotationSmoothness = 5f;
+    public float levelingSpeed = 2f;
+    public float minVerticalAngle = -90f;
+    public float maxVerticalAngle = 90f;
+
+    [Header("Damping Overrides")]
+    public float linearDamping = 0.2f;
+    public float angularDamping = 0.5f;
+
+    [Header("Health Settings")]
+    public float maxHealth = 200000f;
+    public float healthRegenRate = 1000f;
+    private float currentHealth;
+
+    [Header("Attack Settings")]
+    public KeyCode shootKey = KeyCode.Space;
+    public GameObject bulletPrefab;
+    public float bulletSpeed = 20f;
+    public float shootInterval = 0.5f;
+    private float nextShootTime;
+
+    [Header("Camera Settings")]
+    public Transform shipCameraPivot;
+    public Camera shipCamera;
+
+    [Header("Shake Settings")]
+    public float shakeDuration = 0.5f;
+    public float shakeMagnitude = 0.1f;
+    private float shakeTimer = 0f;
+    private Vector3 originalCameraLocalPosition;
+    private bool isShaking = false;
+
+    [Header("Victory Settings")]
+    public Transform targetPoint;
+    public float victoryDistance = 5f;
+    public GameObject victoryText;
+
+    private Rigidbody rb;
+    private float currentThrust = 0f;
+    private float targetYaw = 0f;
+    private float targetPitch = 0f;
+    private Quaternion targetRotation;
+
+    void Awake()
+    {
+        rb = GetComponent<Rigidbody>();
+        if (rb != null)
+        {
+            rb.linearDamping = linearDamping;
+            rb.angularDamping = angularDamping;
+            rb.useGravity = false;
+            rb.maxAngularVelocity = 3f;
+            Debug.Log($"Ship Rigidbody initialized: Use Gravity = {rb.useGravity}, Is Kinematic = {rb.isKinematic}");
+        }
+        else
+        {
+            Debug.LogError("Rigidbody component not found on Ship!");
+        }
+        currentHealth = maxHealth;
+        targetYaw = transform.eulerAngles.y;
+        targetRotation = transform.rotation;
+
+        if (victoryText != null)
+        {
+            victoryText.SetActive(false);
+            Debug.Log("Victory text initialized: " + victoryText.name);
+        }
+        else
+        {
+            Debug.LogError("Victory text is not assigned in the inspector!");
+        }
+
+        if (shipCamera != null && shipCameraPivot != null)
+        {
+            originalCameraLocalPosition = shipCamera.transform.localPosition;
+        }
+        else
+        {
+            Debug.LogError("shipCamera or shipCameraPivot is not assigned!");
+        }
+
+        enabled = false;
+    }
+
+    void Update()
+    {
+        if (!enabled) return;
+
+        // Обработка ввода для движения
+        if (Input.GetKey(KeyCode.W))
+        {
+            currentThrust = mainThrust;
+            if (Input.GetKey(KeyCode.LeftShift))
+            {
+                currentThrust *= boostMultiplier;
+            }
+            Debug.Log($"W pressed, currentThrust: {currentThrust}");
+        }
+        else
+        {
+            currentThrust = 0f;
+        }
+
+        // Обработка ввода для поворотов
+        float yawInput = Input.GetAxis("Mouse X") * mouseSensitivity * Time.deltaTime;
+        float pitchInput = Input.GetAxis("Mouse Y") * mouseSensitivity * Time.deltaTime;
+
+        // Обновление целевых углов
+        targetYaw += yawInput;
+        targetPitch -= pitchInput;
+        targetPitch = Mathf.Clamp(targetPitch, minVerticalAngle, maxVerticalAngle);
+
+        // Плавное выравнивание pitch к нулю
+        if (Mathf.Abs(pitchInput) < 0.01f)
+        {
+            targetPitch = Mathf.Lerp(targetPitch, 0f, levelingSpeed * Time.deltaTime);
+        }
+
+        // Поворот камеры
+        if (shipCameraPivot != null)
+        {
+            shipCameraPivot.localRotation = Quaternion.Euler(targetPitch, 0f, 0f);
+        }
+        else
+        {
+            Debug.LogError("shipCameraPivot is not assigned!");
+        }
+
+        // Эффект тряски
+        if (isShaking)
+        {
+            if (shakeTimer > 0)
+            {
+                shakeTimer -= Time.deltaTime;
+                if (shipCamera != null)
+                {
+                    Vector3 randomOffset = Random.insideUnitSphere * shakeMagnitude;
+                    shipCamera.transform.localPosition = originalCameraLocalPosition + randomOffset;
+                }
+            }
+            else
+            {
+                if (shipCamera != null)
+                {
+                    shipCamera.transform.localPosition = originalCameraLocalPosition;
+                }
+                isShaking = false;
+            }
+        }
+
+        // Стрельба
+        if (Input.GetKeyDown(shootKey) && Time.time >= nextShootTime)
+        {
+            Shoot();
+            nextShootTime = Time.time + shootInterval;
+        }
+
+        // Регенерация здоровья
+        if (currentHealth < maxHealth)
+        {
+            currentHealth += healthRegenRate * Time.deltaTime;
+            currentHealth = Mathf.Min(currentHealth, maxHealth);
+            Debug.Log($"Ship health: {currentHealth}/{maxHealth}");
+        }
+
+        // Проверка условия победы
+        if (targetPoint != null && Vector3.Distance(transform.position, targetPoint.position) < victoryDistance)
+        {
+            Debug.Log("Victory condition met. Distance: " + Vector3.Distance(transform.position, targetPoint.position));
+            if (victoryText != null)
+            {
+                Canvas canvas = victoryText.GetComponentInParent<Canvas>();
+                if (canvas != null && !canvas.gameObject.activeSelf)
+                {
+                    canvas.gameObject.SetActive(true);
+                    Debug.Log("Canvas activated: " + canvas.gameObject.name);
+                }
+                victoryText.SetActive(true);
+                Debug.Log("Victory text activated: " + victoryText.activeSelf);
+                Debug.Log("Victory text parent active: " + (victoryText.transform.parent != null ? victoryText.transform.parent.gameObject.activeSelf : "No parent"));
+                Debug.Log("Ура, вы справились!");
+                Time.timeScale = 0;
+            }
+            else
+            {
+                Debug.LogError("Victory text is null!");
+            }
+        }
+        else
+        {
+            Debug.Log("Victory condition not met. Distance: " + Vector3.Distance(transform.position, targetPoint.position));
+        }
+    }
+
+    void FixedUpdate()
+    {
+        if (!enabled) return;
+
+        // Применение движения
+        rb.AddRelativeForce(Vector3.forward * currentThrust * Time.fixedDeltaTime, ForceMode.Force);
+
+        // Плавное вращение корабля
+        targetRotation = Quaternion.Euler(0f, targetYaw, 0f);
+        rb.MoveRotation(Quaternion.Lerp(rb.rotation, targetRotation, Time.fixedDeltaTime * rotationSmoothness));
+
+        // Ограничение скорости
+        if (rb.linearVelocity.magnitude > maxSpeed)
+        {
+            rb.linearVelocity = rb.linearVelocity.normalized * maxSpeed;
+        }
+
+        Debug.Log($"Ship velocity: {rb.linearVelocity.magnitude}, Position: {rb.position}, Yaw: {targetYaw}, Pitch: {targetPitch}");
+    }
+
+    void Shoot()
+    {
+        if (bulletPrefab != null)
+        {
+            GameObject bullet = Instantiate(bulletPrefab, shipCameraPivot.position, shipCameraPivot.rotation);
+            if (bullet != null)
+            {
+                Rigidbody bulletRb = bullet.GetComponent<Rigidbody>();
+                if (bulletRb != null)
+                {
+                    bulletRb.linearVelocity = shipCameraPivot.forward * bulletSpeed;
+                }
+                BulletBehaviour bulletBehaviour = bullet.GetComponent<BulletBehaviour>();
+                if (bulletBehaviour != null)
+                {
+                    bulletBehaviour.targetTag = "Drone";
+                }
+                Debug.Log("Ship fired");
+            }
+        }
+        else
+        {
+            Debug.LogError("Bullet prefab is not assigned!");
+        }
+    }
+
+    public void TakeDamage(float damage)
+    {
+        currentHealth -= damage;
+        Debug.Log($"Ship took damage, health: {currentHealth}/{maxHealth}");
+        if (currentHealth <= 0)
+        {
+            Die();
+        }
+    }
+
+    public void Shake()
+    {
+        isShaking = true;
+        shakeTimer = shakeDuration;
+        Debug.Log("Ship shaking");
+    }
+
+    void Die()
+    {
+        Debug.Log("Ship destroyed");
+        enabled = false;
+    }
+
+    void OnCollisionEnter(Collision collision)
+    {
+        if (collision.gameObject.CompareTag("Bullet"))
+        {
+            TakeDamage(5f);
+            Destroy(collision.gameObject);
+        }
+        else if (collision.gameObject.CompareTag("Meteorite"))
+        {
+            TakeDamage(10f);
+            Shake();
+            Destroy(collision.gameObject);
+            Debug.Log("Meteorite hit ship, dealt 10 damage");
+        }
+    }
+}
+</file>
+
+<file path="ShipController.cs.meta">
+fileFormatVersion: 2
+guid: 3a76b1e5a75c585478282ccf9c9ad2de
+</file>
+
+<file path="ShipInteraction.cs">
+using UnityEngine;
+using UnityEngine.UI;
+
+public class ShipInteraction : MonoBehaviour
+{
+    [Header("Settings")]
+    public KeyCode interactKey = KeyCode.E;
+    public float interactionDistance = 2f;
+
+    [Header("References")]
+    public Transform shipControlSeat;
+    public PlayerController playerController;
+    public ShipController shipController;
+    public Camera playerCamera;
+    public Camera shipCamera;
+    public TMPro.TextMeshProUGUI interactionPrompt; // Ссылка на текст подсказки
+
+    private bool isInControl = false;
+
+    void Start()
+    {
+        playerController.enabled = true;
+        shipController.enabled = false;
+        playerCamera.enabled = true;
+        shipCamera.enabled = false;
+        isInControl = false;
+
+        // Скрываем подсказку при запуске
+        if (interactionPrompt != null)
+        {
+            interactionPrompt.gameObject.SetActive(false);
+        }
+    }
+
+    void Update()
+    {
+        // Проверяем, может ли игрок взаимодействовать с панелью
+        bool canInteract = CanInteractWithPanel() && !isInControl;
+
+        // Отображаем или скрываем подсказку
+        if (interactionPrompt != null)
+        {
+            interactionPrompt.gameObject.SetActive(canInteract);
+        }
+
+        // Обработка нажатия клавиши E
+        if (Input.GetKeyDown(interactKey))
+        {
+            if (!isInControl && CanInteractWithPanel())
+            {
+                Debug.Log("Attempting to enter ship control");
+                EnterShipControl();
+            }
+            else if (isInControl)
+            {
+                Debug.Log("Attempting to exit ship control");
+                ExitShipControl();
+            }
+        }
+    }
+
+    bool CanInteractWithPanel()
+    {
+        RaycastHit hit;
+        Vector3 direction = playerCamera.transform.forward;
+        bool canInteract = Physics.Raycast(playerCamera.transform.position, direction, out hit, interactionDistance)
+                           && hit.collider.gameObject == gameObject;
+        Debug.Log($"Can interact with panel: {canInteract}, Hit object: {(hit.collider != null ? hit.collider.gameObject.name : "None")}");
+        return canInteract;
+    }
+
+    void EnterShipControl()
+    {
+        Debug.Log("Entering ship control");
+        playerController.enabled = false;
+        playerController.GetComponent<CharacterController>().enabled = false;
+
+        playerController.transform.SetParent(shipControlSeat);
+        playerController.transform.localPosition = Vector3.zero;
+        playerController.transform.localRotation = Quaternion.identity;
+
+        shipController.enabled = true;
+        shipController.GetComponent<Rigidbody>().isKinematic = false;
+
+        playerCamera.enabled = false;
+        shipCamera.enabled = true;
+
+        isInControl = true;
+    }
+
+    void ExitShipControl()
+    {
+        Debug.Log("Exiting ship control");
+        playerController.enabled = true;
+        playerController.GetComponent<CharacterController>().enabled = true;
+
+        playerController.transform.SetParent(null);
+
+        shipController.enabled = false;
+        shipController.GetComponent<Rigidbody>().isKinematic = true;
+
+        playerCamera.enabled = true;
+        shipCamera.enabled = false;
+
+        isInControl = false;
+    }
+}
+</file>
+
+<file path="ShipInteraction.cs.meta">
+fileFormatVersion: 2
+guid: 9d184ce2324feac4d9f8b7671b264355
+</file>
+
+<file path="StartMess.cs">
+using UnityEngine;
+using UnityEngine.UI;
+
+public class StartMess : MonoBehaviour
+{
+    private Text startText; // Ссылка на текстовый компонент
+
+    void Start()
+    {
+        // Ищем текстовый компонент среди дочерних объектов
+        startText = GetComponentInChildren<Text>();
+        if (startText != null)
+        {
+            startText.gameObject.SetActive(true);
+            Debug.Log("Начальное сообщение отображено");
+        }
+        else
+        {
+            Debug.LogError("Текстовый компонент не найден среди дочерних объектов!");
+        }
+    }
+
+    void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.Space))
+        {
+            if (startText != null)
+            {
+                startText.gameObject.SetActive(false);
+                Debug.Log("Начальное сообщение скрыто");
+            }
+        }
+    }
+}
+</file>
+
+<file path="StartMess.cs.meta">
+fileFormatVersion: 2
+guid: 582f3fba6b585b14a9546ff3105a0126
+</file>
+
+</files>
